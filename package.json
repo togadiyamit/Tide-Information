@@ -1,0 +1,37 @@
+{
+  "name": "tides-information-app",
+  "version": "1.0.0",
+  "description": "A comprehensive web application for tracking tide information - NeuralQuark Computing Assignment",
+  "main": "index.html",
+  "scripts": {
+    "start": "node start.js",
+    "serve": "npx http-server -p 8000 -o",
+    "dev": "npx http-server -p 8000 -o -c-1"
+  },
+  "keywords": [
+    "tides",
+    "weather",
+    "geolocation",
+    "web-app",
+    "javascript",
+    "leaflet",
+    "chartjs"
+  ],
+  "author": "Software Developer Candidate",
+  "license": "MIT",
+  "dependencies": {
+    "leaflet": "^1.9.4",
+    "moment": "^2.29.4",
+    "chart.js": "^3.9.1",
+    "moment-timezone": "^0.5.43"
+  },
+  "devDependencies": {},
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/tides-information-app.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/tides-information-app/issues"
+  },
+  "homepage": "https://github.com/your-username/tides-information-app#readme"
+}

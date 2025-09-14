@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tides Information - NeuralQuark Computing Assignment</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-water"></i> Tides Information</h1>
+            <p class="subtitle">Your personal tide tracker</p>
+        </header>
+
+        <main class="main-content">
+            <!-- Loading State -->
+            <div id="loading" class="loading-container">
+                <div class="loading-spinner"></div>
+                <p>Getting your location and tide data...</p>
+            </div>
+
+            <!-- Error State -->
+            <div id="error" class="error-container" style="display: none;">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h3>Unable to get your location</h3>
+                <p>Please enable location services and refresh the page.</p>
+                <button id="retry-btn" class="btn btn-primary">Try Again</button>
+            </div>
+
+            <!-- Main Content -->
+            <div id="content" class="content-container" style="display: none;">
+                <!-- Location Info -->
+                <div class="location-card">
+                    <div class="location-header">
+                        <h2 id="location-name">Loading...</h2>
+                        <div class="location-details">
+                            <span id="location-coords"></span>
+                            <span id="location-distance"></span>
+                        </div>
+                    </div>
+                    <div class="map-container">
+                        <div id="map"></div>
+                    </div>
+                </div>
+
+                <!-- Current Time -->
+                <div class="time-card">
+                    <h3><i class="fas fa-clock"></i> Current Time</h3>
+                    <div class="current-time" id="current-time"></div>
+                    <div class="timezone" id="timezone"></div>
+                </div>
+
+                <!-- Tide Times -->
+                <div class="tide-times-card">
+                    <h3><i class="fas fa-water"></i> Today's Tide Times</h3>
+                    <div class="tide-times-container">
+                        <div class="tide-time-item high-tide">
+                            <div class="tide-time-icon">
+                                <i class="fas fa-arrow-up"></i>
+                            </div>
+                            <div class="tide-time-info">
+                                <h4>Next High Tide</h4>
+                                <div class="tide-time" id="next-high-tide-time">--:--</div>
+                                <div class="tide-height" id="next-high-tide-height">-- m</div>
+                                <div class="tide-countdown" id="high-tide-countdown">--</div>
+                            </div>
+                        </div>
+                        <div class="tide-time-item low-tide">
+                            <div class="tide-time-icon">
+                                <i class="fas fa-arrow-down"></i>
+                            </div>
+                            <div class="tide-time-info">
+                                <h4>Next Low Tide</h4>
+                                <div class="tide-time" id="next-low-tide-time">--:--</div>
+                                <div class="tide-height" id="next-low-tide-height">-- m</div>
+                                <div class="tide-countdown" id="low-tide-countdown">--</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <!-- Tide Timeline -->
+                <div class="timeline-card">
+                    <h3><i class="fas fa-timeline"></i> 24-Hour Tide Timeline</h3>
+                    <div class="timeline-container">
+                        <canvas id="tide-chart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Novel Features -->
+                <div class="features-section">
+                    <h3><i class="fas fa-star"></i> Smart Features</h3>
+                    
+
+
+                    <!-- Tide Predictions -->
+                    <div class="feature-card">
+                        <h4><i class="fas fa-chart-line"></i> 7-Day Tide Predictions</h4>
+                        <div class="predictions-container">
+                            <canvas id="predictions-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Location Settings -->
+                <div class="settings-card">
+                    <h3><i class="fas fa-map-marker-alt"></i> Location Settings</h3>
+                    <div class="setting-item">
+                        <label for="location-name-input">Location Name:</label>
+                        <input type="text" id="location-name-input" placeholder="Enter location name (e.g., New York, London)" />
+                    </div>
+                    <div class="setting-item">
+                        <label for="latitude-input">Latitude:</label>
+                        <input type="number" id="latitude-input" step="0.0001" placeholder="e.g., 40.7128" />
+                    </div>
+                    <div class="setting-item">
+                        <label for="longitude-input">Longitude:</label>
+                        <input type="number" id="longitude-input" step="0.0001" placeholder="e.g., -74.0060" />
+                    </div>
+                    <div class="setting-item">
+                        <button id="get-location" class="btn btn-primary">
+                            <i class="fas fa-location-arrow"></i> Get My Location
+                        </button>
+                    </div>
+                    <div class="setting-item">
+                        <button id="set-location" class="btn btn-primary">
+                            <i class="fas fa-map-pin"></i> Set Custom Location
+                        </button>
+                    </div>
+                    <div class="setting-item">
+                        <button id="clear-location" class="btn btn-secondary">
+                            <i class="fas fa-trash"></i> Clear Saved Location
+                        </button>
+                    </div>
+                    <div class="setting-item">
+                        <label for="map-language">Map Language:</label>
+                        <select id="map-language" class="map-language-select">
+                            <option value="en">English (CartoDB)</option>
+                            <option value="osm">OpenStreetMap</option>
+                            <option value="satellite">Satellite View</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <button id="refresh-data" class="btn btn-primary">
+                            <i class="fas fa-sync"></i> Refresh Tide Data
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2024 Tides Information App</p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment-timezone/0.5.43/moment-timezone-with-data.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
